@@ -29,6 +29,8 @@ sealed interface Mode {
     data class TicketView(val entry: TicketEntry, val fileIndex: Int) : Mode
     data object Settings : Mode
     data object PickDay : Mode
+    /** Uhrzeit per Drehrädchen; [hour] und [minute] sind die Startwerte. */
+    data class PickTime(val day: java.time.LocalDate, val hour: Int, val minute: Int) : Mode
     data class ConfirmDelete(val entry: TicketEntry) : Mode
 }
 
@@ -178,8 +180,20 @@ class BahnViewModel internal constructor(
             _state.update { it.copy(departure = null) }
             return
         }
-        pendingDay = day
-        edit(Field.TIME)
+        // Startwert: die bisher gewählte Uhrzeit, sonst jetzt (auf 5 Minuten aufgerundet).
+        val current = _state.value.departure
+        val start = current?.toLocalTime() ?: java.time.LocalTime.now(BERLIN).let { now ->
+            val rounded = ((now.minute + 4) / 5) * 5
+            if (rounded >= 60) now.withMinute(0).plusHours(1) else now.withMinute(rounded)
+        }
+        push(Mode.PickTime(day, start.hour, (start.minute / 5) * 5))
+    }
+
+    /** Uhrzeit aus den Drehrädchen übernehmen. */
+    fun pickTime(day: java.time.LocalDate, hour: Int, minute: Int) {
+        pop()
+        val departure = java.time.ZonedDateTime.of(day, java.time.LocalTime.of(hour, minute), BERLIN)
+        _state.update { it.copy(departure = departure) }
     }
 
     fun edit(field: Field) {

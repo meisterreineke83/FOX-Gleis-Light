@@ -102,6 +102,7 @@ class BahnScreen(sealedActivity: SealedLightActivity) :
                     mode is Mode.Home -> HomeContent(state)
                     mode is Mode.PickStation -> PickStationContent(mode)
                     mode is Mode.PickDay -> PickDayContent()
+                    mode is Mode.PickTime -> PickTimeContent(mode)
                     mode is Mode.ConfirmDelete -> ConfirmDeleteContent(mode.entry)
                     mode is Mode.Results -> ResultsContent(state)
                     mode is Mode.Detail -> DetailContent(mode.journey, state.message)
@@ -279,6 +280,54 @@ class BahnScreen(sealedActivity: SealedLightActivity) :
                     else -> dayLabel(day)
                 }
                 Row2(top = label, bottom = null, onClick = { viewModel.pickDay(day) })
+            }
+        }
+    }
+
+    @Composable
+    private fun PickTimeContent(mode: Mode.PickTime) {
+        var hour by remember(mode) { mutableStateOf(mode.hour) }
+        var minuteIndex by remember(mode) { mutableStateOf(mode.minute / 5) }
+        val dayTitle = dayLabel(mode.day).replaceFirstChar { it.uppercase() }
+        Page(title = dayTitle, scroll = false) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 1f.gridUnitsAsDp()),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TimeWheel(
+                    count = 24,
+                    initial = mode.hour,
+                    label = { "%02d".format(it) },
+                    onChange = { hour = it },
+                    width = 7f.gridUnitsAsDp(),
+                    rowHeight = 3.2f.gridUnitsAsDp(),
+                )
+                LightText(
+                    text = ":",
+                    variant = LightTextVariant.Subtitle,
+                    modifier = Modifier.padding(horizontal = 1f.gridUnitsAsDp()),
+                )
+                TimeWheel(
+                    count = 12,
+                    initial = mode.minute / 5,
+                    label = { "%02d".format(it * 5) },
+                    onChange = { minuteIndex = it },
+                    width = 7f.gridUnitsAsDp(),
+                    rowHeight = 3.2f.gridUnitsAsDp(),
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2f.gridUnitsAsDp()),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ActionLink(text = "Abbrechen", onClick = viewModel::back)
+                ActionLink(text = "Übernehmen", onClick = { viewModel.pickTime(mode.day, hour, minuteIndex * 5) })
             }
         }
     }
