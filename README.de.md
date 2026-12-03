@@ -86,7 +86,7 @@ Lights eigener Build-Server:
 
 Der Code liegt in [`tool/src/main/kotlin/io/github/lightbahn`](tool/src/main/kotlin/io/github/lightbahn);
 eine Übersicht der Dateien steht im [englischen README](README.md#code). Der Rest des Repositorys
-ist die [Light SDK](https://github.com/lightphone/light-sdk) (Stand Oktober 2026).
+ist die [Light SDK](https://github.com/lightphone/light-sdk) (Version 0.2.15).
 
 ## Lizenz
 

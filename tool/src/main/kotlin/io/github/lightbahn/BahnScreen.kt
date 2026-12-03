@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -30,7 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.SealedLightActivity
-import com.thelightphone.sdk.rememberKeyboardOptions
+import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightIcon
@@ -38,7 +36,6 @@ import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextField
-import com.thelightphone.sdk.ui.LightTextInputEditor
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightTheme
 import com.thelightphone.sdk.ui.LightThemeController
@@ -64,8 +61,6 @@ class BahnScreen(sealedActivity: SealedLightActivity) :
         val themeColors by LightThemeController.colors.collectAsState()
         val state by viewModel.state.collectAsState()
         val rendered by viewModel.rendered.collectAsState()
-        val textFieldState = rememberTextFieldState("")
-        val keyboardOptions = rememberKeyboardOptions()
 
         LightTheme(colors = themeColors) {
             Box(
@@ -79,24 +74,28 @@ class BahnScreen(sealedActivity: SealedLightActivity) :
                     busy != null -> BusyContent(busy)
 
                     mode is Mode.EditText -> {
+                        // Systemtastatur des Light Phone. Gibt es keine, zeigt die SDK von selbst
+                        // ihre eigene Eingabe. Jede Eingabe wird nur einmal geöffnet.
                         LaunchedEffect(state.editSession) {
-                            textFieldState.setTextAndPlaceCursorAtEnd(mode.initial)
+                            if (!viewModel.claimEditSession(state.editSession)) return@LaunchedEffect
+                            val station = mode.field == Field.FROM || mode.field == Field.TO
+                            editText(
+                                title = mode.title,
+                                text = mode.initial,
+                                singleLine = true,
+                                autoCapitalize = station,
+                                password = mode.field == Field.PASSWORD,
+                                submitLabel = if (station) "SUCHEN" else "OK",
+                                submitIcon = if (station) LightIcons.SEARCH else LightIcons.ACCEPT,
+                            ) { result ->
+                                when (result) {
+                                    is LightTextEditResult.Submitted -> viewModel.submitText(result.text)
+                                    else -> viewModel.cancelEdit()
+                                }
+                            }
                         }
-                        LightTextInputEditor(
-                            title = mode.title,
-                            state = textFieldState,
-                            onSubmit = viewModel::submitText,
-                            onBack = viewModel::back,
-                            keyboardOptionsFlow = keyboardOptions,
-                            editorKey = state.editSession,
-                            singleLine = true,
-                            submitIcon = if (mode.field == Field.FROM || mode.field == Field.TO) {
-                                LightIcons.SEARCH
-                            } else {
-                                LightIcons.ACCEPT
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        // Leerer Hintergrund, solange die Tastatur offen ist.
+                        Box(modifier = Modifier.fillMaxSize())
                     }
 
                     mode is Mode.Home -> HomeContent(state)

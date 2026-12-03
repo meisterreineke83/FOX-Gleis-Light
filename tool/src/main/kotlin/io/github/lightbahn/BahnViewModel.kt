@@ -217,6 +217,21 @@ class BahnViewModel internal constructor(
         push(Mode.EditText(field, title, initial))
     }
 
+    /** Zuletzt geöffnete Eingabe – verhindert, dass dieselbe Eingabe zweimal aufgeht. */
+    private var openedEditSession = -1
+
+    /** @return true, wenn die Tastatur für diese Eingabe jetzt geöffnet werden soll */
+    fun claimEditSession(session: Int): Boolean {
+        if (session == openedEditSession) return false
+        openedEditSession = session
+        return true
+    }
+
+    /** Tastatur ohne Eingabe geschlossen (Zurück). */
+    fun cancelEdit() {
+        if (_state.value.mode is Mode.EditText) onBackPressed()
+    }
+
     fun submitText(text: CharSequence) {
         val mode = _state.value.mode as? Mode.EditText ?: return
         val value = text.toString().trim()
