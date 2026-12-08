@@ -28,6 +28,8 @@ Kein Konto, keine Werbung, kein Tracking.
 - **Barcode bildschirmfüllend** – der Aztec-Code wird pixelgenau aus dem PDF ausgeschnitten (nie
   neu gezeichnet) und schwarz auf weiß über den ganzen Bildschirm gezeigt. Funktioniert offline
   und hat eine echte Kontrolle bestanden.
+- **Kennt seine Updates** – einmal am Tag fragt Gleis beim Öffnen auf GitHub nach der neuesten
+  Version und sagt Bescheid, wenn es eine zum Installieren über Bright Market gibt.
 - **Räumt selbst auf** – Tickets verschwinden 14 Tage nach der Fahrt automatisch. Löschen geht
   auch von Hand (Papierkorb, mit Rückfrage). Die Mails im Postfach bleiben immer unverändert.
 
@@ -39,13 +41,14 @@ Deutschlandticket zeigen (dessen Code ist meist dynamisch).
 | Was | Wohin | Wozu |
 |---|---|---|
 | Bahnhofsnamen, Start/Ziel, Zeit | [`api.transitous.org`](https://transitous.org) – offener Community-Routenplaner mit amtlichen Fahrplandaten (DELFI) | Fahrplan |
+| Nur die Versionsnummer von Gleis (keine persönlichen Daten) | `api.github.com` – höchstens einmal am Tag, beim Öffnen von Gleis | Nach Updates sehen |
 | Ticket-Adresse + App-Passwort | IMAP-/POP3-Server deines Anbieters (nur TLS, Zertifikat und Hostname geprüft) | Ticket-Mails lesen |
 
 - Das Postfach wird nur **lesend** geöffnet (IMAP `EXAMINE`/`BODY.PEEK`, POP3 ohne `DELE`):
   nichts wird als gelesen markiert, verschoben oder gelöscht.
 - Verarbeitet werden nur Mails der letzten 365 Tage, in denen eine Bahn-Adresse vorkommt.
 - Das App-Passwort liegt mit einem Schlüssel aus dem Android-Keystore verschlüsselt auf dem Gerät.
-- Keine Statistik, keine weiteren Dienste außer den beiden oben.
+- Keine Statistik, keine weiteren Dienste außer den oben genannten.
 
 ## Ticket-Adresse einrichten (einmalig)
 

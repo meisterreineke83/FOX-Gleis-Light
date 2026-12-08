@@ -29,6 +29,14 @@ jobs:
         id: v
         run: echo "version=$(grep '^versionName' tool/lighttool.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
 
+      - name: Versionsnummer im Code prüfen
+        run: |
+          code=$(grep -oP 'APP_VERSION = "\K[^"]+' tool/src/main/kotlin/io/github/lightbahn/UpdateCheck.kt)
+          if [ "$code" != "${{ steps.v.outputs.version }}" ]; then
+            echo "::error::APP_VERSION ($code) passt nicht zu versionName (${{ steps.v.outputs.version }}) in tool/lighttool.toml"
+            exit 1
+          fi
+
       - name: APK bauen
         run: |
           chmod +x gradlew

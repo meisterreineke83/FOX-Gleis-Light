@@ -696,7 +696,12 @@ class BahnScreen(sealedActivity: SealedLightActivity) :
                         append("„Mails nach Abruf löschen“ – die sollte aus sein. IMAP ist meist die bessere Wahl.\n\n")
                     }
                     append("Das Tool liest nur, lädt ausschließlich Mails von bahn.de und speichert deren ")
-                    append("PDF-Fahrkarten auf dem Telefon. Das Passwort liegt verschlüsselt.")
+                    append("PDF-Fahrkarten auf dem Telefon. Das Passwort liegt verschlüsselt.\n\n")
+                    append("Gleis $APP_VERSION")
+                    append(
+                        state.updateVersion?.let { " – Update auf $it verfügbar (Bright Market)." }
+                            ?: " – sucht einmal am Tag auf GitHub nach Updates.",
+                    )
                 },
                 variant = LightTextVariant.Detail,
                 lighten = true,

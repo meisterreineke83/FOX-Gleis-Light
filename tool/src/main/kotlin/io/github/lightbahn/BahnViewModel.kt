@@ -49,6 +49,8 @@ data class BahnUiState(
     val tickets: List<TicketEntry> = emptyList(),
     val mail: MailSettings = MailSettings(),
     val hasPassword: Boolean = false,
+    /** Neuere Version auf GitHub, falls gefunden (ohne "v"). */
+    val updateVersion: String? = null,
     val editSession: Int = 0,
 ) {
     val mode: Mode get() = stack.last()
@@ -65,6 +67,8 @@ private object Keys {
     val EMAIL = stringPreferencesKey("imap_email")
     val PASSWORD = stringPreferencesKey("imap_password_enc")
     val PROTOCOL = stringPreferencesKey("mail_protocol")
+    val UPDATE_CHECKED_AT = stringPreferencesKey("update_checked_at")
+    val UPDATE_LATEST = stringPreferencesKey("update_latest")
     val SECURITY = stringPreferencesKey("mail_security")
     val HOST = stringPreferencesKey("mail_host")
     val PORT = stringPreferencesKey("mail_port")
@@ -124,6 +128,38 @@ class BahnViewModel internal constructor(
                 val refreshed = withContext(Dispatchers.IO) { ticketStore.tickets() }
                 _state.update { it.copy(tickets = refreshed) }
             }
+            checkForUpdate()
+        }
+    }
+
+    /**
+     * Höchstens einmal am Tag bei GitHub nach einer neueren Version fragen. Das Ergebnis wird
+     * gespeichert, damit der Hinweis bis zum Update sichtbar bleibt – auch ohne Netz.
+     */
+    private suspend fun checkForUpdate() {
+        val prefs = dataStore.data.first()
+        var latest = prefs[Keys.UPDATE_LATEST]
+        val checkedAt = prefs[Keys.UPDATE_CHECKED_AT]?.toLongOrNull() ?: 0L
+        val now = System.currentTimeMillis()
+        if (now - checkedAt >= UPDATE_CHECK_INTERVAL_MS || now < checkedAt) {
+            val found = withContext(Dispatchers.IO) { UpdateChecker.latestVersion() }
+            if (found != null) {
+                latest = found
+                dataStore.edit {
+                    it[Keys.UPDATE_LATEST] = found
+                    it[Keys.UPDATE_CHECKED_AT] = now.toString()
+                }
+            }
+        }
+        val newer = latest?.takeIf { isNewerVersion(it, APP_VERSION) }
+        _state.update { s ->
+            s.copy(
+                updateVersion = newer,
+                // Nur auf der Startseite und nur, wenn gerade nichts anderes gemeldet wird.
+                message = if (newer != null && s.mode is Mode.Home && s.message == null) {
+                    "Update auf Gleis $newer verfügbar – in Bright Market installieren."
+                } else s.message,
+            )
         }
     }
 

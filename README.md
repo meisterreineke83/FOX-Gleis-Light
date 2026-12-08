@@ -30,6 +30,8 @@ No account, no ads, no tracking.
 - **Full-screen barcode** – the Aztec code is cut out of the PDF pixel-for-pixel (never re-drawn)
   and shown black on white across the whole screen. Works offline and has passed a real
   ticket inspection.
+- **Knows about updates** – once a day, when you open it, Gleis asks GitHub for the newest version
+  and tells you if there is one to install via Bright Market.
 - **Tidy by itself** – tickets are removed automatically 14 days after the journey. You can also
   delete them yourself (trash icon, with confirmation). Mails in your mailbox are never touched.
 
@@ -41,13 +43,14 @@ No account, no ads, no tracking.
 | What | Sent to | Why |
 |---|---|---|
 | Station names, from/to, time | [`api.transitous.org`](https://transitous.org) – open, community-run journey planner using official German timetable data (DELFI) | Timetable |
+| Gleis's own version number (no personal data) | `api.github.com` – at most once a day, when you open Gleis | Check for updates |
 | Ticket mailbox address + app password | Your mail provider's IMAP/POP3 server (TLS only, certificate and hostname verified) | Read ticket mails |
 
 - The mailbox is opened **read-only** (IMAP `EXAMINE` / `BODY.PEEK`, POP3 without `DELE`):
   nothing is marked as read, moved or deleted.
 - Only mails mentioning a Deutsche Bahn domain from the last 365 days are processed.
 - The app password is encrypted with a key from the Android Keystore.
-- No analytics, no third-party services besides the two above.
+- No analytics, no third-party services besides the ones above.
 
 ## Set up a ticket mailbox (once)
 
