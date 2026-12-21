@@ -3,6 +3,9 @@ name: APK bauen
 on:
   push:
     branches: [main]
+  # Pull Requests: nur bauen und die APK zum Testen ablegen, kein Release
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +63,7 @@ jobs:
           path: FOX-Gleis-Light.apk
 
       - name: Als Release veröffentlichen
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.version }}
