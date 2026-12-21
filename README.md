@@ -107,7 +107,7 @@ The tool lives in [`tool/src/main/kotlin/io/github/lightbahn`](tool/src/main/kot
 | `Formatting.kt` | Times, delays, departure input |
 
 Everything else in this repository is the [Light SDK](https://github.com/lightphone/light-sdk)
-(version 0.2.15); its original README is in [`README.light-sdk.md`](README.light-sdk.md).
+(version 0.4.7); its original README is in [`README.light-sdk.md`](README.light-sdk.md).
 
 ## License
 
