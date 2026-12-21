@@ -42,9 +42,12 @@ internal fun formatPlatform(actual: String?, planned: String?): String {
 internal fun Journey.firstDeparture(): Leg? = legs.firstOrNull { !it.walking } ?: legs.firstOrNull()
 internal fun Journey.lastArrival(): Leg? = legs.lastOrNull { !it.walking } ?: legs.lastOrNull()
 
+/** Dauer von der ersten Abfahrt bis zur letzten Ankunft – ohne Fußwege davor und danach, passend zu den angezeigten Uhrzeiten. */
 internal fun Journey.durationText(): String {
-    val start = parseIso(legs.firstOrNull()?.departure ?: legs.firstOrNull()?.plannedDeparture)
-    val end = parseIso(legs.lastOrNull()?.arrival ?: legs.lastOrNull()?.plannedArrival)
+    val first = firstDeparture()
+    val last = lastArrival()
+    val start = parseIso(first?.departure ?: first?.plannedDeparture)
+    val end = parseIso(last?.arrival ?: last?.plannedArrival)
     if (start == null || end == null) return ""
     val minutes = Duration.between(start, end).toMinutes()
     return "%d:%02d h".format(minutes / 60, minutes % 60)
