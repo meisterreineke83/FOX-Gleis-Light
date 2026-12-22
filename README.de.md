@@ -16,7 +16,7 @@ Kein Konto, keine Werbung, kein Tracking.
 
 ## Was es kann
 
-- **Verbindungssuche** – Von, Nach, Tag und Uhrzeit, dann *Suchen*. Zeigt Abfahrt, Ankunft, Dauer,
+- **Verbindungssuche** – Von, Nach, Tag und Uhrzeit, dann auf die Lupe tippen. Zeigt Abfahrt, Ankunft, Dauer,
   Umstiege, Verspätungen und Gleise (Gleiswechsel werden markiert). Alle öffentlichen
   Verkehrsmittel: Züge, Fernbusse, S- und U-Bahn, Straßenbahn und Bus.
 - **Auch im Funkloch** – die letzten Ergebnisse je Strecke werden auf dem Telefon gespeichert.

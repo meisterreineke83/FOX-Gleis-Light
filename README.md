@@ -18,7 +18,7 @@ No account, no ads, no tracking.
 
 ## What it does
 
-- **Journey planner** – From, To, day and time; then *Suchen* (search). Shows departure, arrival,
+- **Journey planner** – From, To, day and time; then tap the magnifier. Shows departure, arrival,
   duration, changes, delays and platforms (platform changes are marked). Covers all public
   transport: trains, long-distance buses, S-/U-Bahn, trams and buses.
 - **Works in dead zones** – the latest results per route are saved on the phone. Without signal,

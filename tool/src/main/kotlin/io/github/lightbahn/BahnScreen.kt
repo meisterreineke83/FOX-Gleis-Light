@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,10 +21,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.thelightphone.sdk.InitialScreen
@@ -212,57 +218,103 @@ class BahnScreen(sealedActivity: SealedLightActivity) :
             showBack = false,
             rightButton = LightBarButton.LightIcon(LightIcons.SETTINGS, onClick = viewModel::openSettings),
             message = state.message,
-            scroll = false,
+            // Mit Meldung wird es eng – dann lässt sich die Seite schieben.
+            scroll = state.message != null,
         ) {
-            // Von und Nach, rechts daneben der Pfeil zum Tauschen von Start und Ziel.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    LightTextField(
-                        label = "Von",
-                        value = state.from?.name.orEmpty(),
-                        placeholder = "Start wählen",
-                        onClick = { viewModel.edit(Field.FROM) },
-                    )
-                    LightTextField(
-                        label = "Nach",
-                        value = state.to?.name.orEmpty(),
-                        placeholder = "Ziel wählen",
-                        onClick = { viewModel.edit(Field.TO) },
-                        modifier = Modifier.padding(top = 1.5f.gridUnitsAsDp()),
-                    )
-                }
-                LightIcon(
-                    icon = LightIcons.REVERSE_ORDER,
-                    contentDescription = "Start und Ziel tauschen",
-                    modifier = Modifier
-                        .lightClickable(enabled = state.from != null || state.to != null) { viewModel.swap() }
-                        .padding(start = 1.5f.gridUnitsAsDp(), top = 2f.gridUnitsAsDp(), bottom = 2f.gridUnitsAsDp()),
-                )
-            }
-            LightTextField(
+            CenteredField(
+                label = "Von",
+                value = state.from?.name.orEmpty(),
+                placeholder = "Start wählen",
+                onClick = { viewModel.edit(Field.FROM) },
+            )
+            // Zwischen Von und Nach: Start und Ziel tauschen.
+            LightIcon(
+                icon = LightIcons.REVERSE_ORDER,
+                contentDescription = "Start und Ziel tauschen",
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .lightClickable(enabled = state.from != null || state.to != null) { viewModel.swap() }
+                    .padding(horizontal = 2f.gridUnitsAsDp())
+                    .padding(top = 0.6f.gridUnitsAsDp()),
+            )
+            CenteredField(
+                label = "Nach",
+                value = state.to?.name.orEmpty(),
+                placeholder = "Ziel wählen",
+                onClick = { viewModel.edit(Field.TO) },
+            )
+            CenteredField(
                 label = "Abfahrt",
                 value = describeDeparture(state.departure),
                 placeholder = "Jetzt",
                 onClick = viewModel::editDeparture,
-                modifier = Modifier.padding(top = 1.5f.gridUnitsAsDp()),
+                modifier = Modifier.padding(top = 1.25f.gridUnitsAsDp()),
             )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 2.5f.gridUnitsAsDp()),
+                    .padding(top = 1.5f.gridUnitsAsDp()),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ActionLink(
-                    text = "Suchen",
-                    enabled = state.from != null && state.to != null,
-                    onClick = viewModel::search,
-                )
-                ActionLink(text = "Tickets", onClick = viewModel::openTickets)
+                val canSearch = state.from != null && state.to != null
+                Box(
+                    modifier = Modifier
+                        .size(5f.gridUnitsAsDp())
+                        .lightClickable(enabled = canSearch, role = Role.Button, onClick = viewModel::search),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    LightIcon(
+                        icon = LightIcons.SEARCH,
+                        size = 3.5f,
+                        contentDescription = "Suchen",
+                        modifier = Modifier.alpha(if (canSearch) 1f else 0.5f),
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(5f.gridUnitsAsDp())
+                        .semantics { contentDescription = "Tickets" }
+                        .lightClickable(role = Role.Button, onClick = viewModel::openTickets),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PictogramView(Pictogram.TICKET, sizeUnits = 4.75f)
+                }
             }
+        }
+    }
+
+    /** Wie LightTextField, aber mittig – das Feld aus dem SDK ist immer linksbündig. */
+    @Composable
+    private fun CenteredField(
+        label: String,
+        value: String,
+        placeholder: String,
+        onClick: () -> Unit,
+        modifier: Modifier = Modifier,
+    ) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .lightClickable(onClick = onClick)
+                .padding(top = 0.5f.gridUnitsAsDp()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            LightText(text = label, variant = LightTextVariant.Detail)
+            LightText(
+                text = value.ifBlank { placeholder },
+                variant = LightTextVariant.Copy,
+                align = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 0.25f.gridUnitsAsDp(), bottom = 0.5f.gridUnitsAsDp()),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.8f)
+                    .height(0.15f.gridUnitsAsDp())
+                    .background(LightThemeTokens.colors.content),
+            )
         }
     }
 
