@@ -17,7 +17,7 @@ import kotlinx.serialization.json.Json
  * Die Version dieses Builds. Muss zu `versionName` in tool/lighttool.toml passen –
  * der GitHub-Build bricht ab, wenn beide auseinanderlaufen.
  */
-internal const val APP_VERSION = "1.2.2"
+internal const val APP_VERSION = "1.3.0"
 
 private const val RELEASES_LATEST =
     "https://api.github.com/repos/meisterreineke83/FOX-Gleis-Light/releases/latest"

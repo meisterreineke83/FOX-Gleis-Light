@@ -72,3 +72,16 @@ jobs:
           make_latest: true
           files: FOX-Gleis-Light.apk
           body_path: release-body.md
+
+      # APK als Vorabversion, damit sie ohne Actions-Artefakt direkt geladen werden kann (wie bei Skat).
+      - name: Als Test-Version veröffentlichen
+        if: github.event_name == 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-pr-${{ github.event.pull_request.number }}
+          target_commitish: ${{ github.event.pull_request.head.sha }}
+          name: FOX Gleis Light ${{ steps.v.outputs.version }} – Test (PR ${{ github.event.pull_request.number }})
+          prerelease: true
+          make_latest: false
+          files: FOX-Gleis-Light.apk
+          body: Testversion aus Pull Request #${{ github.event.pull_request.number }}. Wird bei jedem neuen Push ersetzt.
